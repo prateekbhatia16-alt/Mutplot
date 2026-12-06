@@ -1,0 +1,48 @@
+# ============================================================
+# B-ALL VCF Batch Analyzer — configuration file
+# Pass to the script with:  --config config.yaml
+# CLI flags override values set here.
+# ============================================================
+
+# ── QC thresholds (tumor-only, no matched normal) ────────────────────────────
+qc:
+  min_depth:        20      # minimum total read depth (DP)
+  min_alt_reads:     5      # minimum alt-allele supporting reads
+  min_vaf:          0.05    # minimum variant allele frequency  (5 %)
+  min_mq:           20      # minimum mapping quality (MQ INFO field)
+  max_sb_pvalue:   100.0    # max Phred-scaled Fisher strand bias (FS)
+  min_gq:           20      # minimum genotype quality (FORMAT GQ)
+
+# ── Population allele-frequency thresholds ───────────────────────────────────
+# Variants with AF ABOVE these values in any database are excluded.
+population:
+  gnomad_af:  0.01    # gnomAD genomes / exomes  ≤ 1 %
+  kg_af:      0.01    # 1000 Genomes             ≤ 1 %
+  exac_af:    0.01    # ExAC                     ≤ 1 %
+  esp_af:     0.01    # NHLBI ESP 6500           ≤ 1 %
+
+# ── Notes on annotation requirements ─────────────────────────────────────────
+# The script auto-detects VEP (CSQ/ANN) or ANNOVAR style annotations.
+# For best results, annotate your VCFs with:
+#
+#   VEP flags recommended:
+#     --everything --pick_allele --filter_common
+#     --plugin CADD --plugin SpliceAI
+#     --fields SYMBOL,Gene,Feature,Consequence,HGVSc,HGVSp,EXON,
+#              gnomAD_AF,AF,CLIN_SIG,ONCOKB,COSMIC_ID,ExAC_AF
+#
+#   ANNOVAR databases recommended:
+#     refGene gnomad30_genome gnomad40_exome 1000g2015aug_all
+#     exac03 esp6500siv2_all clinvar_20240101 cosmic97_coding
+#
+# ── AMP / ACMG classification ─────────────────────────────────────────────────
+# Tier 1  : ClinVar Pathogenic  OR  OncoKB Level 1/2/R1/R2
+# Tier 2  : ClinVar LP/VUS      OR  OncoKB Level 3A/3B/4
+#           OR high/moderate-impact variant in a leukemogenesis panel gene
+#
+# ACMG kept: Pathogenic, Likely_Pathogenic, VUS
+#
+# ── Somatic VAF thresholds ────────────────────────────────────────────────────
+# Standard  : VAF ≥ 5 %
+# Hotspot   : VAF ≥ 2 %  (NRAS G12/G13/Q61, KRAS G12/G13/Q61,
+#             FLT3 D835, BRAF V600, JAK2 V617, PTPN11 E76, etc.)
